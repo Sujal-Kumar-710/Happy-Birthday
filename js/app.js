@@ -88,6 +88,7 @@
   let giftSourceIndex = 0;
   let giftPlayRequested = false;
   let giftLoadingTimer = null;
+  let giftUserPaused = false;
   let finaleTaps = 0;
   let scrollQueued = false;
 
@@ -938,6 +939,7 @@
     if (giftVideo.ended) {
       try { giftVideo.currentTime = 0; } catch (err) { /* not ready yet */ }
     }
+    giftUserPaused = false;
     giftPlayRequested = true;
     setGiftLoading(true);
     // silence the whole procedural soundtrack the instant the movie starts
@@ -1027,12 +1029,12 @@
   giftBox.addEventListener("click", openGift);
   giftPoster.addEventListener("click", playGiftVideo);
   giftVideo.addEventListener("click", () => {
-    if (giftVideo.paused || giftVideo.ended) playGiftVideo();
-    else giftVideo.pause();
+    if (giftVideo.paused || giftVideo.ended) { playGiftVideo(); }
+    else { giftUserPaused = true; giftVideo.pause(); }
   });
   giftToggle.addEventListener("click", () => {
-    if (giftVideo.paused || giftVideo.ended) playGiftVideo();
-    else giftVideo.pause();
+    if (giftVideo.paused || giftVideo.ended) { playGiftVideo(); }
+    else { giftUserPaused = true; giftVideo.pause(); }
   });
   giftSeek.addEventListener("input", () => {
     if (!Number.isFinite(giftVideo.duration) || giftVideo.duration <= 0) return;
@@ -1078,6 +1080,12 @@
     updateGiftToggle();
   });
   giftVideo.addEventListener("pause", () => {
+    if (!giftUserPaused && giftPlayRequested && !giftVideo.ended) {
+      // Browser auto-paused (e.g., scroll off-screen) — resume silently
+      giftVideo.play().catch(() => { /* ignore */ });
+      return;
+    }
+    giftUserPaused = false; // reset for next user action
     giftPlayRequested = false;
     setGiftLoading(false);
     audio.setVideoPlaybackActive(false);

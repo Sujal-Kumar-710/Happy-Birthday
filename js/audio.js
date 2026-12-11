@@ -35,7 +35,7 @@ class AudioEngine {
     this.sfxBus.connect(this.master);
 
     this.musicBus = this.ctx.createGain();
-    this.musicBus.gain.value = 0.62;
+    this.musicBus.gain.value = 0.85;
     this.musicBus.connect(this.master);
 
     const len = Math.floor(this.ctx.sampleRate * 2);
@@ -332,7 +332,7 @@ class AudioEngine {
     this.songGain = this.ctx.createGain();
     this.songGain.gain.value = 0.0001;
     this.songGain.connect(this.musicBus);
-    this.songGain.gain.setTargetAtTime(0.55, this.t, 0.5);
+    this.songGain.gain.setTargetAtTime(0.75, this.t, 0.5);
 
     this._scheduleSongLoop(0.05);
   }
