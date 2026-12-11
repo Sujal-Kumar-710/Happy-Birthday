@@ -229,6 +229,70 @@ class ParticleFX {
     }
     this.heartBurst(x, y, 6, 0.6);
     this.sparkleBurst(x, y, 8);
+    this.crackerBurst(x, y, color);
+  }
+
+  crackerBurst(x, y, color) {
+    // Main explosion ring
+    for (let i = 0; i < 18; i++) {
+      const ang = (i / 18) * Math.PI * 2 + this._rand(-0.08, 0.08);
+      const sp = this._rand(380, 720);
+      this._push({
+        type: "cracker",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 60,
+        g: 600,
+        drag: 0.985,
+        rot: this._rand(0, Math.PI * 2),
+        vr: this._rand(-18, 18),
+        size: this._rand(4, 9),
+        color,
+        life: this._rand(0.7, 1.2),
+        maxLife: 1.2,
+        trail: true
+      });
+    }
+    // Inner bright sparkles
+    for (let i = 0; i < 12; i++) {
+      const ang = this._rand(0, Math.PI * 2);
+      const sp = this._rand(180, 380);
+      this._push({
+        type: "cracker",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 30,
+        g: 450,
+        drag: 0.99,
+        rot: this._rand(0, Math.PI * 2),
+        vr: this._rand(-10, 10),
+        size: this._rand(3, 6),
+        color: "#fff8dc",
+        life: this._rand(0.4, 0.7),
+        maxLife: 0.7,
+        trail: true
+      });
+    }
+    // Gold trailing stars
+    for (let i = 0; i < 10; i++) {
+      const ang = this._rand(0, Math.PI * 2);
+      const sp = this._rand(220, 460);
+      this._push({
+        type: "cracker",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 20,
+        g: 350,
+        drag: 0.98,
+        rot: this._rand(0, Math.PI * 2),
+        vr: this._rand(-6, 6),
+        size: this._rand(2, 5),
+        color: "#ffd27a",
+        life: this._rand(0.6, 1),
+        maxLife: 1,
+        trail: true
+      });
+    }
   }
 
   riseHearts(count = 24, originX = null, originY = null) {
@@ -331,6 +395,34 @@ class ParticleFX {
         ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
       } else if (p.type === "sparkle") {
         ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+      } else if (p.type === "cracker") {
+        // Bright cracker star with trail
+        const t = 1 - p.life / p.maxLife;
+        const inner = p.size * (1 - t * 0.3);
+        const outer = p.size * (1 + t * 1.2);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, outer);
+        g.addColorStop(0, p.color);
+        g.addColorStop(0.35, p.color);
+        g.addColorStop(1, "rgba(255,210,122,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+          const r = i % 2 === 0 ? outer : inner;
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        if (p.trail && t > 0.15) {
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = Math.max(1, p.size * 0.4);
+          ctx.globalAlpha = fade * 0.5;
+          ctx.beginPath();
+          ctx.moveTo(-p.vx * dt * 3, -p.vy * dt * 3);
+          ctx.lineTo(0, 0);
+          ctx.stroke();
+          ctx.globalAlpha = fade;
+        }
       }
       ctx.restore();
     }

@@ -73,9 +73,9 @@
   let pullPx = 0;
   let cupidTilt = -17; // degrees, recomputed to aim at the heart
 
-  const BALLOON_TOTAL = 10;
-  const MAX_ACTIVE_BALLOONS = 8;
-  const MIN_ACTIVE_BALLOONS = 3;
+  const BALLOON_TOTAL = 15;
+  const MAX_ACTIVE_BALLOONS = 14;
+  const MIN_ACTIVE_BALLOONS = 6;
   let balloonsActive = false;
   let balloonsSpawned = 0;
   let balloonsPopped = 0;
@@ -615,10 +615,11 @@
   }
 
   function spawnDelay() {
-    if (activeBalloons === 0) return 150 + Math.random() * 200;
-    if (activeBalloons < 3) return 450 + Math.random() * 450;
-    if (activeBalloons < 6) return 800 + Math.random() * 700;
-    return 1200 + Math.random() * 800;
+    if (activeBalloons === 0) return 120 + Math.random() * 180;
+    if (activeBalloons < 4) return 300 + Math.random() * 350;
+    if (activeBalloons < 8) return 500 + Math.random() * 500;
+    if (activeBalloons < 11) return 700 + Math.random() * 600;
+    return 900 + Math.random() * 700;
   }
 
   // one rolling timer: every balloon gets its own random start time, so they
@@ -634,7 +635,7 @@
   }
 
   // if the screen gets too empty, pull the next one in a little sooner
-  function nudgeSpawn(delay = 100 + Math.random() * 180) {
+  function nudgeSpawn(delay = 80 + Math.random() * 140) {
     if (!balloonsActive || balloonsPopped >= BALLOON_TOTAL) return;
     clearTimeout(spawnTimer);
     spawnTimer = null;
@@ -655,9 +656,11 @@
     balloonCount.classList.remove("pulse");
     balloonHint.classList.remove("all-popped");
 
-    // seed one immediately, then let the loose random stream fill the screen
+    // seed a few immediately, then let the loose random stream fill the screen
     spawnBalloon();
-    scheduleSpawn(260 + Math.random() * 260);
+    setTimeout(() => spawnBalloon(), 180 + Math.random() * 120);
+    setTimeout(() => spawnBalloon(), 380 + Math.random() * 180);
+    scheduleSpawn(420 + Math.random() * 280);
   }
 
   balloonField.addEventListener("click", (e) => {
@@ -848,13 +851,6 @@
     giftSoundBtn.classList.toggle("muted", muted);
     giftSoundBtn.setAttribute("aria-pressed", String(muted));
     giftSoundBtn.setAttribute("aria-label", muted ? "Unmute video sound" : "Mute video sound");
-  }
-
-  function setGiftDownload() {
-    const source = giftVideo.currentSrc || giftVideo.getAttribute("src") || GIFT_VIDEO_CANDIDATES[0];
-    const ext = source.split("?")[0].toLowerCase().endsWith(".webm") ? "webm" : "mp4";
-    giftDownload.href = source;
-    giftDownload.download = `Happy-Birthday-Anisha.${ext}`;
   }
 
   function closeGiftMenu(returnFocus = false) {
@@ -1052,7 +1048,6 @@
     giftMenu.hidden = !willOpen;
     giftMenuBtn.setAttribute("aria-expanded", String(willOpen));
   });
-  giftDownload.addEventListener("click", () => setTimeout(closeGiftMenu, 0));
   document.addEventListener("pointerdown", (e) => {
     if (!giftMenu.hidden && !e.target.closest(".gp-menu-wrap")) closeGiftMenu();
   });
@@ -1064,7 +1059,6 @@
     fitGiftVideoFrame();
     updateGiftProgress();
     updateGiftSoundButton();
-    setGiftDownload();
   });
   giftVideo.addEventListener("durationchange", updateGiftProgress);
   giftVideo.addEventListener("timeupdate", updateGiftProgress);
@@ -1182,7 +1176,6 @@
   fitGiftVideoFrame();
   updateGiftProgress();
   updateGiftSoundButton();
-  setGiftDownload();
   setupReveal();
   setupHoverSounds();
   setupCursorSparkles();
