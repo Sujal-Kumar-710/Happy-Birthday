@@ -1,0 +1,348 @@
+/* =========================================================
+   💗 ParticleFX — canvas confetti, hearts, sparkles, shards
+   Pre-rendered sprites for buttery 60fps.
+   ========================================================= */
+class ParticleFX {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.particles = [];
+    this.max = window.innerWidth < 700 ? 320 : 460;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this._resize = this._resize.bind(this);
+    this._loop = this._loop.bind(this);
+    this._last = performance.now();
+    this._running = false;
+    this._raf = null;
+    this._buildSprites();
+    this._resize();
+    window.addEventListener("resize", this._resize);
+  }
+
+  _buildSprites() {
+    const make = (size, draw) => {
+      const c = document.createElement("canvas");
+      c.width = c.height = size;
+      const x = c.getContext("2d");
+      draw(x, size);
+      return c;
+    };
+
+    const heartPath = (c, s) => {
+      c.beginPath();
+      c.moveTo(0, 0.30 * s);
+      c.bezierCurveTo(-0.42 * s, -0.06 * s, -0.50 * s, -0.34 * s, -0.25 * s, -0.44 * s);
+      c.bezierCurveTo(-0.09 * s, -0.50 * s, 0, -0.40 * s, 0, -0.28 * s);
+      c.bezierCurveTo(0, -0.40 * s, 0.09 * s, -0.50 * s, 0.25 * s, -0.44 * s);
+      c.bezierCurveTo(0.50 * s, -0.34 * s, 0.42 * s, -0.06 * s, 0, 0.30 * s);
+      c.closePath();
+    };
+
+    this.heartPink = make(96, (c, s) => {
+      c.translate(s / 2, s / 2);
+      const g = c.createRadialGradient(-s * 0.1, -s * 0.16, s * 0.04, 0, 0, s * 0.52);
+      g.addColorStop(0, "#ffd0e2");
+      g.addColorStop(0.5, "#ff7aa8");
+      g.addColorStop(1, "#e0245e");
+      c.fillStyle = g;
+      heartPath(c, s * 0.9);
+      c.fill();
+      c.fillStyle = "rgba(255,255,255,.55)";
+      c.beginPath();
+      c.ellipse(-s * 0.14, -s * 0.16, s * 0.08, s * 0.045, -0.6, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    this.heartLight = make(96, (c, s) => {
+      c.translate(s / 2, s / 2);
+      c.fillStyle = "#ffc2dd";
+      heartPath(c, s * 0.9);
+      c.fill();
+      c.fillStyle = "rgba(255,255,255,.7)";
+      c.beginPath();
+      c.ellipse(-s * 0.14, -s * 0.16, s * 0.08, s * 0.045, -0.6, 0, Math.PI * 2);
+      c.fill();
+    });
+
+    this.star = make(64, (c, s) => {
+      const r = s / 2;
+      c.translate(r, r);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, "#ffffff");
+      g.addColorStop(0.45, "#ffe6a8");
+      g.addColorStop(1, "rgba(255,210,122,0)");
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(0, -r);
+      c.quadraticCurveTo(r * 0.14, -r * 0.14, r, 0);
+      c.quadraticCurveTo(r * 0.14, r * 0.14, 0, r);
+      c.quadraticCurveTo(-r * 0.14, r * 0.14, -r, 0);
+      c.quadraticCurveTo(-r * 0.14, -r * 0.14, 0, -r);
+      c.fill();
+    });
+
+    this.confettiColors = [
+      "#ff6b9d", "#ff9ec7", "#e0245e", "#ffd1e6", "#f3b6ff",
+      "#e8b86d", "#ffffff", "#ff4d6d", "#d98bff", "#ffc2a6"
+    ];
+  }
+
+  _resize() {
+    this.w = window.innerWidth;
+    this.h = window.innerHeight;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(this.w * this.dpr);
+    this.canvas.height = Math.floor(this.h * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+  }
+
+  _push(p) {
+    if (this.particles.length >= this.max) this.particles.shift();
+    this.particles.push(p);
+    this._kick();
+  }
+
+  _kick() {
+    if (this._running || !this.particles.length) return;
+    this._running = true;
+    this._last = performance.now();
+    this._raf = requestAnimationFrame(this._loop);
+  }
+
+  pause() {
+    if (this._raf) cancelAnimationFrame(this._raf);
+    this._raf = null;
+    this._running = false;
+  }
+
+  resume() {
+    this._last = performance.now();
+    this._kick();
+  }
+
+  _rand(a, b) { return a + Math.random() * (b - a); }
+
+  /* -----------------------------------------------------
+     public emitters
+     ----------------------------------------------------- */
+  confettiBurst(x, y, color = null, count = 26) {
+    for (let i = 0; i < count; i++) {
+      const ang = this._rand(Math.PI * 1.08, Math.PI * 1.92);
+      const sp = this._rand(180, 620);
+      this._push({
+        type: "confetti",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        g: 900,
+        drag: 0.985,
+        rot: this._rand(0, Math.PI * 2),
+        vr: this._rand(-9, 9),
+        w: this._rand(4, 9),
+        h: this._rand(7, 14),
+        color: color || this.confettiColors[(Math.random() * this.confettiColors.length) | 0],
+        life: this._rand(1.1, 2.1),
+        maxLife: 2.1
+      });
+    }
+  }
+
+  heartBurst(x, y, count = 14, spread = 1) {
+    for (let i = 0; i < count; i++) {
+      const ang = this._rand(0, Math.PI * 2);
+      const sp = this._rand(70, 330) * spread;
+      this._push({
+        type: "heart",
+        sprite: Math.random() < 0.65 ? this.heartPink : this.heartLight,
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 60,
+        g: this._rand(40, 150),
+        drag: 0.982,
+        rot: this._rand(-0.5, 0.5),
+        vr: this._rand(-2.4, 2.4),
+        size: this._rand(13, 30),
+        life: this._rand(0.9, 1.9),
+        maxLife: 1.9
+      });
+    }
+  }
+
+  sparkleBurst(x, y, count = 18) {
+    for (let i = 0; i < count; i++) {
+      const ang = this._rand(0, Math.PI * 2);
+      const sp = this._rand(30, 240);
+      this._push({
+        type: "sparkle",
+        sprite: this.star,
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        g: 0,
+        drag: 0.97,
+        rot: 0,
+        vr: this._rand(-3, 3),
+        size: this._rand(8, 22),
+        life: this._rand(0.45, 1.1),
+        maxLife: 1.1
+      });
+    }
+  }
+
+  cursorSparkle(x, y) {
+    if (this.particles.length > this.max * 0.72) return;
+    this._push({
+      type: "sparkle",
+      sprite: this.star,
+      x: x + this._rand(-4, 4),
+      y: y + this._rand(-4, 4),
+      vx: this._rand(-9, 9),
+      vy: this._rand(3, 18),
+      g: 12,
+      drag: 0.96,
+      rot: 0,
+      vr: this._rand(-2.2, 2.2),
+      size: this._rand(4, 10),
+      life: this._rand(.32, .68),
+      maxLife: .68
+    });
+  }
+
+  balloonBurst(x, y, color, count = 20) {
+    for (let i = 0; i < count; i++) {
+      const ang = this._rand(0, Math.PI * 2);
+      const sp = this._rand(120, 480);
+      this._push({
+        type: "shard",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 40,
+        g: 820,
+        drag: 0.99,
+        rot: this._rand(0, Math.PI * 2),
+        vr: this._rand(-12, 12),
+        size: this._rand(5, 11),
+        color,
+        life: this._rand(0.5, 1),
+        maxLife: 1
+      });
+    }
+    this.heartBurst(x, y, 6, 0.6);
+    this.sparkleBurst(x, y, 8);
+  }
+
+  riseHearts(count = 24, originX = null, originY = null) {
+    for (let i = 0; i < count; i++) {
+      const x = originX !== null ? originX + this._rand(-60, 60) : this._rand(this.w * 0.1, this.w * 0.9);
+      this._push({
+        type: "riser",
+        sprite: Math.random() < 0.6 ? this.heartPink : this.heartLight,
+        x,
+        y: originY !== null ? originY + this._rand(-12, 12) : this.h + 30,
+        vx: this._rand(-26, 26),
+        vy: this._rand(-190, -90),
+        g: -14,
+        drag: 0.999,
+        rot: this._rand(-0.4, 0.4),
+        vr: this._rand(-1.6, 1.6),
+        size: this._rand(12, 28),
+        swayAmp: this._rand(10, 40),
+        swaySpeed: this._rand(1.2, 2.6),
+        phase: this._rand(0, Math.PI * 2),
+        life: this._rand(2, 3.6),
+        maxLife: 3.6
+      });
+    }
+  }
+
+  celebration() {
+    const y = this.h * 0.72;
+    this.confettiBurst(this.w * 0.12, y, null, 30);
+    this.confettiBurst(this.w * 0.88, y, null, 30);
+    this.heartBurst(this.w / 2, this.h * 0.42, 16, 1.3);
+    this.sparkleBurst(this.w * 0.5, this.h * 0.4, 20);
+    this.riseHearts(10);
+  }
+
+  clear() {
+    this.particles.length = 0;
+    this.pause();
+    this.ctx.clearRect(0, 0, this.w, this.h);
+  }
+
+  /* -----------------------------------------------------
+     loop — sleeps completely when there is nothing to draw
+     ----------------------------------------------------- */
+  _loop(now) {
+    this._raf = null;
+    const arr = this.particles;
+    if (!arr.length) {
+      this._running = false;
+      this.ctx.clearRect(0, 0, this.w, this.h);
+      return;
+    }
+
+    let dt = (now - this._last) / 1000;
+    this._last = now;
+    if (dt > 0.05) dt = 0.05;
+
+    const ctx = this.ctx;
+    ctx.clearRect(0, 0, this.w, this.h);
+    for (let i = arr.length - 1; i >= 0; i--) {
+      const p = arr[i];
+      p.life -= dt;
+      if (p.life <= 0) { arr.splice(i, 1); continue; }
+
+      p.vy += (p.g || 0) * dt;
+      const drag = Math.pow(p.drag || 1, dt * 60);
+      p.vx *= drag;
+      p.vy *= drag;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += (p.vr || 0) * dt;
+
+      if (p.type === "riser") {
+        p.x += Math.sin(p.phase + p.life * p.swaySpeed) * p.swayAmp * dt * 2.4;
+      }
+
+      if (p.x < -80 || p.x > this.w + 80 || p.y > this.h + 120 || p.y < -160) {
+        if (p.type !== "riser" || p.life <= 0) { arr.splice(i, 1); continue; }
+      }
+
+      const fade = Math.min(1, p.life / Math.min(0.5, p.maxLife * 0.4));
+      ctx.globalAlpha = Math.max(0, fade);
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot || 0);
+
+      if (p.type === "confetti") {
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      } else if (p.type === "shard") {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.lineTo(p.size * 0.9, p.size * 0.55);
+        ctx.lineTo(-p.size * 0.8, p.size * 0.4);
+        ctx.closePath();
+        ctx.fill();
+      } else if (p.type === "heart" || p.type === "riser") {
+        ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+      } else if (p.type === "sparkle") {
+        ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+
+    if (arr.length) {
+      this._raf = requestAnimationFrame(this._loop);
+    } else {
+      this._running = false;
+      ctx.clearRect(0, 0, this.w, this.h);
+    }
+  }
+}
+
+window.ParticleFX = ParticleFX;

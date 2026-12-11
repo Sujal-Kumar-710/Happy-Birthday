@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Happy Birthday Anisha 💗</title>
+  <meta name="description" content="A little surprise made with love for Anisha's birthday — by Sujal." />
+  <meta name="theme-color" content="#ffe1ec" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;500;600;700&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="lock-scroll">
+
+  <!-- dreamy fixed backdrop -->
+  <div class="bg" aria-hidden="true"></div>
+
+  <!-- ambient dreamy background -->
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+  <div class="bokeh" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="petals" id="petals" aria-hidden="true"></div>
+  <div class="starlight" aria-hidden="true"></div>
+
+  <!-- particle canvas -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- sound toggle -->
+  <button id="soundToggle" class="sound-toggle" type="button" aria-label="Toggle sound" title="Sound on / off">
+    <svg class="ico ico-on" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4Z"/>
+      <path d="M16.2 8.6a4.8 4.8 0 0 1 0 6.8"/>
+      <path d="M18.8 6a8.4 8.4 0 0 1 0 12"/>
+    </svg>
+    <svg class="ico ico-off" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4Z"/>
+      <path d="M16 9.2 21 15"/>
+      <path d="M21 9.2 16 15"/>
+    </svg>
+  </button>
+
+  <!-- soft flash for transitions -->
+  <div id="flash" class="flash" aria-hidden="true"></div>
+
+  <!-- reading progress through the letter -->
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- ============ 1 · INTRO ============ -->
+  <section id="scene-intro" class="scene intro-scene" aria-label="Welcome">
+    <div class="intro-content">
+      <div class="intro-heart" aria-hidden="true">
+        <svg viewBox="-130 -150 260 240" role="img">
+          <defs>
+            <radialGradient id="hgIntro" cx="38%" cy="30%" r="80%">
+              <stop offset="0%" stop-color="#ffd3e4"/>
+              <stop offset="42%" stop-color="#ff8fbc"/>
+              <stop offset="78%" stop-color="#f0508a"/>
+              <stop offset="100%" stop-color="#d92e6b"/>
+            </radialGradient>
+            <filter id="glowIntro" x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="14" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <path filter="url(#glowIntro)" fill="url(#hgIntro)" stroke="#c2185b" stroke-opacity=".25" stroke-width="2"
+            d="M0 78C-14 64-118 6-118-62c0-50 38-76 70-76 26 0 42 16 48 34 6-18 22-34 48-34 32 0 70 26 70 76C118 6 14 64 0 78Z"/>
+          <ellipse cx="-48" cy="-88" rx="26" ry="13" fill="#fff" opacity=".5" transform="rotate(-34 -48 -88)"/>
+          <ellipse cx="-32" cy="-104" rx="9" ry="5" fill="#fff" opacity=".65" transform="rotate(-34 -32 -104)"/>
+        </svg>
+      </div>
+      <p class="kicker">a little something, made with love</p>
+      <h1 class="intro-title">For <span class="script-name">Anisha</span></h1>
+      <p class="intro-sub">Sujal has a birthday surprise waiting for you&hellip;</p>
+      <button id="startBtn" class="btn btn-primary btn-glow" type="button">Open your surprise 💌</button>
+    </div>
+  </section>
+
+  <!-- ============ 2 · CUPID ============ -->
+  <section id="scene-cupid" class="scene cupid-scene" aria-label="Cupid's arrow" hidden>
+    <header class="scene-head">
+      <h2 class="script-title">Cupid&rsquo;s Arrow</h2>
+      <p class="scene-sub">Pull the string back&hellip; and let love fly 🏹</p>
+    </header>
+
+    <div class="cupid-stage" id="cupidStage">
+      <div class="duel">
+
+        <div class="bow-wrap" id="bowWrap">
+          <svg id="bowSvg" class="bow-svg" viewBox="0 0 300 460" aria-hidden="true">
+            <defs>
+              <linearGradient id="bowGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffd9a8"/>
+                <stop offset="45%" stop-color="#e8a95c"/>
+                <stop offset="100%" stop-color="#b96f2e"/>
+              </linearGradient>
+              <linearGradient id="gripGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ff8fb8"/>
+                <stop offset="100%" stop-color="#c2185b"/>
+              </linearGradient>
+              <filter id="bowShadow" x="-40%" y="-20%" width="180%" height="140%">
+                <feDropShadow dx="4" dy="8" stdDeviation="7" flood-color="#a3245a" flood-opacity=".22"/>
+              </filter>
+            </defs>
+
+            <g filter="url(#bowShadow)">
+              <!-- bow limbs -->
+              <path d="M62 52 C 250 110 250 350 62 408" fill="none" stroke="url(#bowGrad)" stroke-width="13" stroke-linecap="round"/>
+              <path d="M62 52 C 250 110 250 350 62 408" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3.5" stroke-linecap="round"/>
+              <!-- tip caps -->
+              <circle cx="62" cy="52" r="7" fill="#ffd9a8" stroke="#b96f2e" stroke-width="2"/>
+              <circle cx="62" cy="408" r="7" fill="#ffd9a8" stroke="#b96f2e" stroke-width="2"/>
+              <!-- grip -->
+              <rect x="196" y="196" width="15" height="68" rx="7.5" fill="url(#gripGrad)"/>
+              <path d="M196 210h15M196 222h15M196 234h15M196 246h15" stroke="#ffd3e4" stroke-opacity=".65" stroke-width="2"/>
+              <!-- little heart charm -->
+              <path d="M215 276c-2.5-2.4-7-4.5-7-8.6 0-2.7 2-4.6 4.2-4.6 1.6 0 2.5 1 3 1.9.5-.9 1.4-1.9 3-1.9 2.2 0 4.2 1.9 4.2 4.6 0 4.1-4.5 6.2-7.4 8.6Z" fill="#e75480"/>
+              <line x1="209" y1="264" x2="205" y2="253" stroke="#e8a95c" stroke-width="1.6"/>
+              <!-- bow string -->
+              <path id="bowString" d="M62 52 L62 230 L62 408" fill="none" stroke="#7a1f42" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>
+              <!-- invisible marker: the exact nock point (used by JS for aiming) -->
+              <circle id="nockPoint" cx="62" cy="230" r="2" fill="none"/>
+            </g>
+          </svg>
+
+          <!-- arrow flies as its own element so it can travel in screen space -->
+          <div class="arrow-wrap" id="arrowWrap" aria-hidden="true">
+            <svg class="arrow-svg" id="arrowSvg" viewBox="0 0 260 40">
+              <defs>
+                <linearGradient id="shaftGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#e9c49b"/>
+                  <stop offset="100%" stop-color="#c08a54"/>
+                </linearGradient>
+                <linearGradient id="headGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ffd9a8"/>
+                  <stop offset="100%" stop-color="#e08a3c"/>
+                </linearGradient>
+              </defs>
+              <!-- fletching -->
+              <path d="M6 20c10-14 26-16 34-12l-6 8 6 8c-8 4-24 2-34-4Z" fill="#ff6b9d"/>
+              <path d="M6 20c10 14 26 16 34 12l-6-8 6-8c-8-4-24-2-34 4Z" fill="#ff9ec7"/>
+              <circle cx="8" cy="20" r="3.4" fill="#7a1f42"/>
+              <!-- shaft -->
+              <rect x="10" y="17.4" width="212" height="5.2" rx="2.6" fill="url(#shaftGrad)"/>
+              <rect x="10" y="17.4" width="212" height="2" rx="1" fill="#fff" opacity=".28"/>
+              <!-- head -->
+              <path d="M214 8 258 20 214 32 224 20Z" fill="url(#headGrad)" stroke="#b96f2e" stroke-width="1.2"/>
+            </svg>
+          </div>
+
+          <!-- tail stays visible on the near side, so the shot reads through-and-through -->
+          <div class="arrow-tail" id="arrowTail" aria-hidden="true">
+            <svg class="arrow-svg" viewBox="0 0 260 40">
+              <path d="M6 20c10-14 26-16 34-12l-6 8 6 8c-8 4-24 2-34-4Z" fill="#ff6b9d"/>
+              <path d="M6 20c10 14 26 16 34 12l-6-8 6-8c-8-4-24-2-34 4Z" fill="#ff9ec7"/>
+              <circle cx="8" cy="20" r="3.4" fill="#7a1f42"/>
+              <rect x="10" y="17.4" width="230" height="5.2" rx="2.6" fill="#c08a54"/>
+              <rect x="10" y="17.4" width="230" height="2" rx="1" fill="#fff" opacity=".28"/>
+            </svg>
+          </div>
+
+          <!-- hint chip (kept upright by CSS counter-rotation) -->
+          <div class="drag-me" id="dragMe" aria-hidden="true"><span>← pull&nbsp;💗</span></div>
+        </div>
+
+        <div class="heart-wrap" id="heartWrap">
+          <svg id="heartSvg" class="heart-svg" viewBox="-140 -160 280 260" aria-hidden="true">
+            <defs>
+              <radialGradient id="hgCupid" cx="36%" cy="28%" r="82%">
+                <stop offset="0%" stop-color="#ffd3e4"/>
+                <stop offset="40%" stop-color="#ff8fbc"/>
+                <stop offset="76%" stop-color="#f0508a"/>
+                <stop offset="100%" stop-color="#d92e6b"/>
+              </radialGradient>
+              <filter id="glowCupid" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="7" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <path filter="url(#glowCupid)" fill="url(#hgCupid)" stroke="#c2185b" stroke-opacity=".22" stroke-width="2"
+              d="M0 78C-14 64-118 6-118-62c0-50 38-76 70-76 26 0 42 16 48 34 6-18 22-34 48-34 32 0 70 26 70 76C118 6 14 64 0 78Z"/>
+            <ellipse cx="-48" cy="-88" rx="26" ry="13" fill="#fff" opacity=".55" transform="rotate(-34 -48 -88)"/>
+            <ellipse cx="-32" cy="-104" rx="9" ry="5" fill="#fff" opacity=".7" transform="rotate(-34 -32 -104)"/>
+          </svg>
+          <div class="heart-sparkles" aria-hidden="true">✦</div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer class="cupid-foot">
+      <span class="mini-heart">💗</span> made only for Anisha
+    </footer>
+  </section>
+
+  <!-- ============ 3 · BIRTHDAY ============ -->
+  <section id="scene-birthday" class="scene birthday-scene" aria-label="Happy birthday" hidden>
+    <header class="birthday-head">
+      <h2 class="birthday-title">
+        <span class="hb-script">Happy Birthday</span>
+        <span class="hb-name">Anisha</span>
+      </h2>
+      <p class="balloon-hint" id="balloonHint">
+        <span class="hint-text">Pop 10 balloons<span class="hint-tail"> to open your letter</span> 🎈</span>
+        <span class="balloon-count" id="balloonCount">0 / 10</span>
+      </p>
+    </header>
+    <div class="balloon-field" id="balloonField" aria-live="polite"></div>
+    <div class="confetti-glow" aria-hidden="true"></div>
+  </section>
+
+  <!-- ============ 4 · LETTER + SCROLL ============ -->
+  <main id="scene-letter" class="letter-scene" hidden>
+    <section class="letter-hero">
+      <div class="letter-paper" id="letterPaper">
+        <div class="washi washi-l" aria-hidden="true"></div>
+        <div class="washi washi-r" aria-hidden="true"></div>
+        <div class="letter-stamp" aria-hidden="true">
+          <span>11·12</span>
+          <em>💗</em>
+        </div>
+        <h2 class="letter-title">My Dearest <span class="script-name">Anisha</span>,</h2>
+        <div class="letter-body">
+          <p>Today the whole world feels a little brighter, because it&rsquo;s the day the sweetest soul was born — you.</p>
+          <p>Your smile is my favourite sunrise, and your laughter is the song my heart keeps playing all day long.</p>
+          <p>With you, even the most ordinary moments turn into memories I want to keep forever.</p>
+          <p>You are my calm in every storm, my wish on every shooting star, my always.</p>
+          <p>I don&rsquo;t need a thousand wishes today — every one of them already came true the day I found you.</p>
+          <p>Happy birthday, my love. Here&rsquo;s to us — today, tomorrow, and every forever after. 💗</p>
+        </div>
+        <p class="letter-sign">Forever &amp; always,</p>
+        <p class="letter-name">Sujal 💗</p>
+        <p class="letter-date">11 · 12 · 2026</p>
+        <p class="letter-ps">P.S. There&rsquo;s one last surprise waiting for you below&hellip; 💝</p>
+        <div class="letter-seal" aria-hidden="true"><span>S</span><em>♥</em><span>A</span></div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">
+        <span>scroll for more</span>
+        <i>⌄</i>
+      </div>
+    </section>
+
+    <section class="reasons" aria-label="Reasons I love you">
+      <h2 class="section-title">…a few of a million reasons</h2>
+      <p class="section-sub">why you are my favourite person in every universe</p>
+      <div class="reason-grid">
+        <article class="reason-card reveal" style="--i:0"><span class="r-emoji">🌸</span><p>The way your eyes light up when you laugh.</p></article>
+        <article class="reason-card reveal" style="--i:1"><span class="r-emoji">🎶</span><p>Your voice — my favourite sound in the universe.</p></article>
+        <article class="reason-card reveal" style="--i:2"><span class="r-emoji">☕</span><p>Our little talks that somehow never end.</p></article>
+        <article class="reason-card reveal" style="--i:3"><span class="r-emoji">🫶</span><p>How you care in the smallest, softest ways.</p></article>
+        <article class="reason-card reveal" style="--i:4"><span class="r-emoji">🌙</span><p>Late-night conversations that feel like home.</p></article>
+        <article class="reason-card reveal" style="--i:5"><span class="r-emoji">💗</span><p>Simply you — everything, all at once.</p></article>
+        <article class="reason-card reveal" style="--i:6"><span class="r-emoji">🌈</span><p>How you turn the most ordinary days into little celebrations.</p></article>
+        <article class="reason-card reveal" style="--i:7"><span class="r-emoji">🫂</span><p>Your hugs — my favourite place in the whole world.</p></article>
+        <article class="reason-card reveal" style="--i:8"><span class="r-emoji">🏡</span><p>How being with you feels like coming home.</p></article>
+      </div>
+    </section>
+
+    <div class="whisper reveal">
+      <p>&ldquo;If I had to choose again, I&rsquo;d still choose you &mdash; in every lifetime.&rdquo;</p>
+    </div>
+
+    <section class="wish reveal" aria-label="Make a wish">
+      <div class="wish-lantern" aria-hidden="true">✨</div>
+      <h2 class="section-title">Close your eyes &amp; make a wish</h2>
+      <p class="section-sub">I already made mine — it&rsquo;s you.</p>
+      <button id="wishBtn" class="btn btn-wish" type="button">✨ Make a wish, my love</button>
+      <p class="wish-msg" id="wishMsg" aria-live="polite">Wish sent to the stars 🌟 may every single one come true.</p>
+      <div class="wish-lanterns" id="wishLanterns" aria-hidden="true"></div>
+    </section>
+
+    <div class="love-divider reveal" aria-hidden="true"><span>✦</span></div>
+
+    <section class="gift reveal" id="giftSection" aria-label="A birthday gift for Anisha">
+      <div class="gift-copy">
+        <p class="kicker">one last little surprise</p>
+        <h2 class="gift-title" id="giftTitle">Open it, <span class="script-name">Anisha</span></h2>
+        <p class="gift-sub">it&rsquo;s been shaking with excitement all morning&hellip;</p>
+      </div>
+
+      <div class="gift-stage" id="giftStage">
+        <div class="gift-halo" aria-hidden="true"></div>
+        <div class="gift-assembly" id="giftAssembly">
+          <div class="gift-lid" aria-hidden="true">
+            <span class="gift-ribbon-h"></span>
+            <span class="gift-bow">
+              <span class="bow-loop bow-loop-1"></span>
+              <span class="bow-loop bow-loop-2"></span>
+              <span class="bow-loop bow-loop-3"></span>
+              <span class="bow-knot"></span>
+            </span>
+          </div>
+
+          <div class="gift-reveal" id="giftReveal" role="region" aria-label="Your gift video" aria-hidden="true">
+            <div class="gift-theater">
+              <div class="gift-theater-head">
+                <span aria-hidden="true">💗</span>
+                <span>for my favourite person</span>
+              </div>
+              <div class="gift-player">
+                <div class="gift-video-shell" id="giftVideoShell">
+                  <video class="gift-video" id="giftVideo" playsinline preload="none" aria-label="A birthday video from Sujal for Anisha"></video>
+                  <button class="gift-video-poster" id="giftPoster" type="button" aria-label="Play the birthday video"></button>
+                  <div class="gift-fallback" id="giftFallback" hidden>
+                    <span class="fallback-heart" aria-hidden="true">💌</span>
+                    <p>This little video is still on its way to you&hellip;</p>
+                    <span>But the love is already here. 💗</span>
+                  </div>
+                </div>
+
+                <div class="gift-player-bar" id="giftPlayerBar" role="group" aria-label="Video controls">
+                  <button class="gp-btn gp-toggle" id="giftToggle" type="button" aria-label="Play video">
+                    <svg class="gp-ico gp-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.4v13.2L19 12z"/></svg>
+                    <svg class="gp-ico gp-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5h3.2v14H7.5zM13.3 5h3.2v14h-3.2z"/></svg>
+                  </button>
+                  <div class="gp-track">
+                    <input class="gp-seek" id="giftSeek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek video">
+                    <span class="gp-time" id="giftTime">0:00 / 0:00</span>
+                  </div>
+                  <button class="gp-btn gp-sound" id="giftSoundBtn" type="button" aria-label="Mute video sound" aria-pressed="false">
+                    <svg class="gp-ico gp-sound-on" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 9h3.2l4.3-4v14l-4.3-4H4z"/>
+                      <path d="M15.1 8.7c1.3 1.2 1.3 5.4 0 6.6M17.9 6.1c2.5 2.5 2.5 9.3 0 11.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                    <svg class="gp-ico gp-sound-off" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 9h3.2l4.3-4v14l-4.3-4H4z"/>
+                      <path d="M15 9.2l5.2 5.6M20.2 9.2L15 14.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    </svg>
+                  </button>
+                  <div class="gp-menu-wrap">
+                    <button class="gp-btn gp-more" id="giftMenuBtn" type="button" aria-label="Video options" aria-haspopup="menu" aria-expanded="false" aria-controls="giftMenu">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.2" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.8" r="1.8"/></svg>
+                    </button>
+                    <div class="gp-menu" id="giftMenu" role="menu" hidden>
+                      <a class="gp-menu-item" id="giftDownload" href="assets/gift.mp4" download="Happy-Birthday-Anisha.mp4" role="menuitem">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v11m0 0 4-4m-4 4-4-4M5 18.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <span>Download video</span>
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <p class="gift-caption">a little piece of my heart, in motion</p>
+            </div>
+          </div>
+
+          <div class="gift-base" aria-hidden="true">
+            <span class="gift-ribbon-v"></span>
+            <span class="gift-shine"></span>
+            <span class="gift-heart-mark">♥</span>
+          </div>
+          <span class="gift-shadow" aria-hidden="true"></span>
+          <button class="gift-tap" id="giftBox" type="button" aria-expanded="false" aria-controls="giftReveal" aria-label="Open your birthday gift"></button>
+          <span class="gift-spark gift-spark-1" aria-hidden="true">✦</span>
+          <span class="gift-spark gift-spark-2" aria-hidden="true">✦</span>
+          <span class="gift-spark gift-spark-3" aria-hidden="true">✦</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="love-divider reveal" aria-hidden="true"><span>💗</span></div>
+
+    <footer class="finale reveal">
+      <button id="finalHeart" class="final-heart" type="button" aria-label="Send love">💗</button>
+      <h2 class="finale-title">I love you, <span class="script-name">Anisha</span></h2>
+      <p class="finale-sub">Happy birthday, my forever.</p>
+      <p class="finale-secret" id="finaleSecret" aria-live="polite">You just made my heart race a little faster. 💓</p>
+      <p class="finale-sign">— Sujal · 11.12.2026</p>
+      <p class="footer-note">Made with 💗 by Sujal, only for Anisha</p>
+    </footer>
+  </main>
+
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
