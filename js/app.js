@@ -51,9 +51,6 @@
   const giftSeek = $("#giftSeek");
   const giftTime = $("#giftTime");
   const giftSoundBtn = $("#giftSoundBtn");
-  const giftMenuBtn = $("#giftMenuBtn");
-  const giftMenu = $("#giftMenu");
-  const giftDownload = $("#giftDownload");
 
   const scrollProgress = $("#scrollProgress");
   const petalsWrap = $("#petals");
@@ -73,9 +70,9 @@
   let pullPx = 0;
   let cupidTilt = -17; // degrees, recomputed to aim at the heart
 
-  const BALLOON_TOTAL = 15;
-  const MAX_ACTIVE_BALLOONS = 14;
-  const MIN_ACTIVE_BALLOONS = 6;
+  const BALLOON_TOTAL = 10;
+  const MAX_ACTIVE_BALLOONS = 8;
+  const MIN_ACTIVE_BALLOONS = 3;
   let balloonsActive = false;
   let balloonsSpawned = 0;
   let balloonsPopped = 0;
@@ -615,11 +612,10 @@
   }
 
   function spawnDelay() {
-    if (activeBalloons === 0) return 120 + Math.random() * 180;
-    if (activeBalloons < 4) return 300 + Math.random() * 350;
-    if (activeBalloons < 8) return 500 + Math.random() * 500;
-    if (activeBalloons < 11) return 700 + Math.random() * 600;
-    return 900 + Math.random() * 700;
+    if (activeBalloons === 0) return 150 + Math.random() * 200;
+    if (activeBalloons < 3) return 450 + Math.random() * 450;
+    if (activeBalloons < 6) return 800 + Math.random() * 700;
+    return 1200 + Math.random() * 800;
   }
 
   // one rolling timer: every balloon gets its own random start time, so they
@@ -635,7 +631,7 @@
   }
 
   // if the screen gets too empty, pull the next one in a little sooner
-  function nudgeSpawn(delay = 80 + Math.random() * 140) {
+  function nudgeSpawn(delay = 100 + Math.random() * 180) {
     if (!balloonsActive || balloonsPopped >= BALLOON_TOTAL) return;
     clearTimeout(spawnTimer);
     spawnTimer = null;
@@ -656,11 +652,9 @@
     balloonCount.classList.remove("pulse");
     balloonHint.classList.remove("all-popped");
 
-    // seed a few immediately, then let the loose random stream fill the screen
+    // seed one immediately, then let the loose random stream fill the screen
     spawnBalloon();
-    setTimeout(() => spawnBalloon(), 180 + Math.random() * 120);
-    setTimeout(() => spawnBalloon(), 380 + Math.random() * 180);
-    scheduleSpawn(420 + Math.random() * 280);
+    scheduleSpawn(260 + Math.random() * 260);
   }
 
   balloonField.addEventListener("click", (e) => {
@@ -853,12 +847,6 @@
     giftSoundBtn.setAttribute("aria-label", muted ? "Unmute video sound" : "Mute video sound");
   }
 
-  function closeGiftMenu(returnFocus = false) {
-    giftMenu.hidden = true;
-    giftMenuBtn.setAttribute("aria-expanded", "false");
-    if (returnFocus) giftMenuBtn.focus();
-  }
-
   function setGiftLoading(on) {
     clearTimeout(giftLoadingTimer);
     giftLoadingTimer = null;
@@ -1042,18 +1030,6 @@
     if (!giftVideo.muted) giftVideo.volume = 1;
     updateGiftSoundButton();
   });
-  giftMenuBtn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willOpen = giftMenu.hidden;
-    giftMenu.hidden = !willOpen;
-    giftMenuBtn.setAttribute("aria-expanded", String(willOpen));
-  });
-  document.addEventListener("pointerdown", (e) => {
-    if (!giftMenu.hidden && !e.target.closest(".gp-menu-wrap")) closeGiftMenu();
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !giftMenu.hidden) closeGiftMenu(true);
-  });
 
   giftVideo.addEventListener("loadedmetadata", () => {
     fitGiftVideoFrame();
@@ -1069,7 +1045,6 @@
     giftStage.classList.add("playing", "video-started");
     giftPoster.setAttribute("aria-hidden", "true");
     giftPoster.tabIndex = -1;
-    closeGiftMenu();
     audio.setVideoPlaybackActive(true);
     updateGiftToggle();
   });
