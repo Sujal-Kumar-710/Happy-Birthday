@@ -675,7 +675,7 @@
     const r = btn.getBoundingClientRect();
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
-    fx.balloonBurst(cx, cy, btn.dataset.color || "#ff6b9d", 22);
+    fx.balloonBurst(cx, cy, btn.dataset.color || "#ff6b9d", 36);
 
     activeBalloons = Math.max(0, activeBalloons - 1);
     balloonsPopped += 1;

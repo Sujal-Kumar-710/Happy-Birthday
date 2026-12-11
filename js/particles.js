@@ -208,71 +208,101 @@ class ParticleFX {
     });
   }
 
-  balloonBurst(x, y, color, count = 20) {
-    // 1. Rubber shards flying outward (the balloon skin tearing)
+  balloonBurst(x, y, color, count = 35) {
+    // 0. Centered shockwave ring - the visible "pop" flash at the balloon point
+    this._push({
+      type: "burstRing",
+      x, y,
+      vx: 0, vy: 0,
+      g: 0,
+      drag: 1,
+      rot: 0,
+      vr: 0,
+      size: 14,
+      color: "#ffffff",
+      life: 0.28,
+      maxLife: 0.28,
+      alpha: 0.95
+    });
+    this._push({
+      type: "burstRing",
+      x, y,
+      vx: 0, vy: 0,
+      g: 0,
+      drag: 1,
+      rot: 0,
+      vr: 0,
+      size: 9,
+      color,
+      life: 0.38,
+      maxLife: 0.38,
+      alpha: 0.8
+    });
+
+    // 1. Rubber shards flying outward (the balloon skin tearing) - more shards for dramatic burst
     for (let i = 0; i < count; i++) {
       const ang = this._rand(0, Math.PI * 2);
-      const sp = this._rand(180, 520);
+      const sp = this._rand(200, 600);
       this._push({
         type: "shard",
         x, y,
         vx: Math.cos(ang) * sp,
-        vy: Math.sin(ang) * sp - 30,
-        g: 750,
-        drag: 0.985,
+        vy: Math.sin(ang) * sp - 20,
+        g: 700,
+        drag: 0.98,
         rot: this._rand(0, Math.PI * 2),
-        vr: this._rand(-14, 14),
-        size: this._rand(6, 13),
+        vr: this._rand(-16, 16),
+        size: this._rand(8, 18),
         color,
-        life: this._rand(0.6, 1.1),
-        maxLife: 1.1
+        life: this._rand(0.7, 1.3),
+        maxLife: 1.3
       });
     }
 
     // 2. Inner air burst - quick expanding ring (the compressed air escaping)
-    for (let i = 0; i < 12; i++) {
-      const ang = (i / 12) * Math.PI * 2 + this._rand(-0.05, 0.05);
-      const sp = this._rand(220, 380);
+    for (let i = 0; i < 20; i++) {
+      const ang = (i / 20) * Math.PI * 2 + this._rand(-0.05, 0.05);
+      const sp = this._rand(250, 450);
       this._push({
         type: "airburst",
         x, y,
         vx: Math.cos(ang) * sp,
         vy: Math.sin(ang) * sp,
         g: 0,
-        drag: 0.95,
+        drag: 0.92,
         rot: 0,
         vr: 0,
-        size: this._rand(8, 14),
+        size: this._rand(10, 20),
         color: "#fff",
-        life: this._rand(0.15, 0.25),
-        maxLife: 0.25,
-        alpha: 0.6
+        life: this._rand(0.1, 0.2),
+        maxLife: 0.2,
+        alpha: 0.8
       });
     }
 
     // 3. Tiny rubber dust particles
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 15; i++) {
       const ang = this._rand(0, Math.PI * 2);
-      const sp = this._rand(80, 220);
+      const sp = this._rand(60, 180);
       this._push({
         type: "dust",
         x, y,
         vx: Math.cos(ang) * sp,
-        vy: Math.sin(ang) * sp - 20,
-        g: 600,
-        drag: 0.98,
+        vy: Math.sin(ang) * sp - 15,
+        g: 550,
+        drag: 0.97,
         rot: this._rand(0, Math.PI * 2),
-        vr: this._rand(-8, 8),
-        size: this._rand(2, 5),
+        vr: this._rand(-10, 10),
+        size: this._rand(3, 7),
         color,
-        life: this._rand(0.4, 0.7),
-        maxLife: 0.7
+        life: this._rand(0.5, 0.9),
+        maxLife: 0.9
       });
     }
 
     // 4. Hearts & sparkles (existing)
-    this.heartBurst(x, y, 8, 0.7);
-    this.sparkleBurst(x, y, 10);
+    this.heartBurst(x, y, 12, 0.8);
+    this.sparkleBurst(x, y, 12);
 
     // 5. Subtle Diwali-style cracker burst (golden sparks, not overwhelming)
     this.crackerPop(x, y, color);
@@ -422,6 +452,24 @@ class ParticleFX {
         ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
       } else if (p.type === "sparkle") {
         ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+      } else if (p.type === "burstRing") {
+        // Expanding shockwave ring centered on the pop point
+        const prog = 1 - p.life / p.maxLife;
+        const radius = p.size + prog * 95;
+        ctx.globalAlpha = fade * (p.alpha || 0.8);
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(1.5, 5 * (1 - prog));
+        ctx.stroke();
+        // Bright core flash that shrinks away fast
+        if (prog < 0.45) {
+          ctx.globalAlpha = (0.45 - prog) * 1.6 * (p.alpha || 0.8);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(0, 0, Math.max(0.5, p.size * (1 - prog * 1.4)), 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else if (p.type === "airburst") {
         // Expanding white ring - the air rushing out
         ctx.globalAlpha = fade * (p.alpha || 0.5);
