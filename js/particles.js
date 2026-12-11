@@ -209,26 +209,117 @@ class ParticleFX {
   }
 
   balloonBurst(x, y, color, count = 20) {
+    // 1. Rubber shards flying outward (the balloon skin tearing)
     for (let i = 0; i < count; i++) {
       const ang = this._rand(0, Math.PI * 2);
-      const sp = this._rand(120, 480);
+      const sp = this._rand(180, 520);
       this._push({
         type: "shard",
         x, y,
         vx: Math.cos(ang) * sp,
-        vy: Math.sin(ang) * sp - 40,
-        g: 820,
-        drag: 0.99,
+        vy: Math.sin(ang) * sp - 30,
+        g: 750,
+        drag: 0.985,
         rot: this._rand(0, Math.PI * 2),
-        vr: this._rand(-12, 12),
-        size: this._rand(5, 11),
+        vr: this._rand(-14, 14),
+        size: this._rand(6, 13),
         color,
-        life: this._rand(0.5, 1),
-        maxLife: 1
+        life: this._rand(0.6, 1.1),
+        maxLife: 1.1
       });
     }
-    this.heartBurst(x, y, 6, 0.6);
-    this.sparkleBurst(x, y, 8);
+
+    // 2. Inner air burst - quick expanding ring (the compressed air escaping)
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2 + this._rand(-0.05, 0.05);
+      const sp = this._rand(220, 380);
+      this._push({
+        type: "airburst",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp,
+        g: 0,
+        drag: 0.95,
+        rot: 0,
+        vr: 0,
+        size: this._rand(8, 14),
+        color: "#fff",
+        life: this._rand(0.15, 0.25),
+        maxLife: 0.25,
+        alpha: 0.6
+      });
+    }
+
+    // 3. Tiny rubber dust particles
+    for (let i = 0; i < 10; i++) {
+      const ang = this._rand(0, Math.PI * 2);
+      const sp = this._rand(80, 220);
+      this._push({
+        type: "dust",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 20,
+        g: 600,
+        drag: 0.98,
+        rot: this._rand(0, Math.PI * 2),
+        vr: this._rand(-8, 8),
+        size: this._rand(2, 5),
+        color,
+        life: this._rand(0.4, 0.7),
+        maxLife: 0.7
+      });
+    }
+
+    // 4. Hearts & sparkles (existing)
+    this.heartBurst(x, y, 8, 0.7);
+    this.sparkleBurst(x, y, 10);
+
+    // 5. Subtle Diwali-style cracker burst (golden sparks, not overwhelming)
+    this.crackerPop(x, y, color);
+  }
+
+  crackerPop(x, y, color) {
+    // Golden cracker sparks - like a single phuljhadi/chakri burst
+    const sparkCount = 14;
+    for (let i = 0; i < sparkCount; i++) {
+      const ang = (i / sparkCount) * Math.PI * 2 + this._rand(-0.08, 0.08);
+      const sp = this._rand(280, 520);
+      this._push({
+        type: "cracker",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 50,
+        g: 550,
+        drag: 0.98,
+        rot: this._rand(0, Math.PI * 2),
+        vr: this._rand(-16, 16),
+        size: this._rand(3, 6),
+        color: "#ffd27a", // golden
+        life: this._rand(0.6, 1.0),
+        maxLife: 1.0,
+        trail: true
+      });
+    }
+    // White-hot core sparks
+    for (let i = 0; i < 6; i++) {
+      const ang = this._rand(0, Math.PI * 2);
+      const sp = this._rand(150, 300);
+      this._push({
+        type: "cracker",
+        x, y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 20,
+        g: 400,
+        drag: 0.99,
+        rot: this._rand(0, Math.PI * 2),
+        vr: this._rand(-8, 8),
+        size: this._rand(2, 4),
+        color: "#fffef0",
+        life: this._rand(0.35, 0.55),
+        maxLife: 0.55,
+        trail: true
+      });
+    }
   }
 
   riseHearts(count = 24, originX = null, originY = null) {
@@ -331,6 +422,48 @@ class ParticleFX {
         ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
       } else if (p.type === "sparkle") {
         ctx.drawImage(p.sprite, -p.size / 2, -p.size / 2, p.size, p.size);
+      } else if (p.type === "airburst") {
+        // Expanding white ring - the air rushing out
+        ctx.globalAlpha = fade * (p.alpha || 0.5);
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * (1 + (1 - fade) * 2), 0, Math.PI * 2);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = Math.max(1, p.size * 0.15);
+        ctx.stroke();
+      } else if (p.type === "dust") {
+        // Tiny rubber dust
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.type === "cracker") {
+        // Diwali-style golden cracker spark with trail
+        const t = 1 - p.life / p.maxLife;
+        const inner = p.size * (1 - t * 0.3);
+        const outer = p.size * (1 + t * 1.5);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, outer);
+        g.addColorStop(0, p.color);
+        g.addColorStop(0.4, p.color);
+        g.addColorStop(1, "rgba(255,210,122,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+          const r = i % 2 === 0 ? outer : inner;
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        if (p.trail && t > 0.15) {
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = Math.max(1, p.size * 0.35);
+          ctx.globalAlpha = fade * 0.4;
+          ctx.beginPath();
+          ctx.moveTo(-p.vx * dt * 4, -p.vy * dt * 4);
+          ctx.lineTo(0, 0);
+          ctx.stroke();
+          ctx.globalAlpha = fade;
+        }
       }
       ctx.restore();
     }

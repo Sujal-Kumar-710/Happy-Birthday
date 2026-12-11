@@ -276,7 +276,7 @@ body.is-letter .scroll-progress { opacity: .92; }
 .scene-sub {
   margin: .45em 0 0;
   font-size: clamp(.85rem, 1.4vw, 1rem);
-  color: var(--ink-soft);
+  color: var(--ink);
   font-weight: 500;
 }
 
@@ -380,7 +380,7 @@ body.is-letter .scroll-progress { opacity: .92; }
 .intro-sub {
   margin: 0;
   font-size: clamp(.92rem, 1.6vw, 1.08rem);
-  color: var(--ink-soft);
+  color: var(--ink);
   font-weight: 500;
 }
 .intro-scene .btn { margin-top: clamp(6px, 1.4vh, 14px); }
@@ -640,7 +640,7 @@ body.is-letter .scroll-progress { opacity: .92; }
   border-radius: 999px;
   font-size: clamp(.74rem, 1.2vw, .88rem);
   font-weight: 500;
-  color: var(--ink-soft);
+  color: var(--ink);
   background: rgba(255, 255, 255, .62);
   border: 1px solid rgba(255, 255, 255, .9);
   -webkit-backdrop-filter: blur(8px);
@@ -910,7 +910,7 @@ body.is-letter .scroll-progress { opacity: .92; }
   font-family: var(--font-ui);
   font-size: .95rem;
   font-weight: 500;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 .letter-name {
   margin: 0;
@@ -935,7 +935,7 @@ body.is-letter .scroll-progress { opacity: .92; }
   font-family: var(--font-hand);
   font-size: clamp(1.15rem, 2.5vw, 1.4rem);
   line-height: 1.35;
-  color: var(--ink-soft);
+  color: var(--ink);
   text-align: left;
 }
 .letter-seal {
@@ -1019,7 +1019,7 @@ body.is-letter .scroll-progress { opacity: .92; }
 .section-sub {
   margin: .5em 0 0;
   font-size: clamp(.86rem, 1.4vw, 1rem);
-  color: var(--ink-soft);
+  color: var(--ink);
   font-weight: 500;
 }
 
@@ -1202,7 +1202,7 @@ body.is-letter .scroll-progress { opacity: .92; }
   margin: .55em 0 0;
   font-size: clamp(.86rem, 1.35vw, 1rem);
   font-weight: 500;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 
 .gift-stage {
@@ -1696,7 +1696,7 @@ body.is-letter .scroll-progress { opacity: .92; }
   font-weight: 500;
   line-height: 1;
   letter-spacing: .02em;
-  color: var(--ink-soft);
+  color: var(--ink);
   white-space: nowrap;
 }
 .gp-sound .gp-sound-off { display: none; }
@@ -1766,7 +1766,7 @@ body.is-letter .scroll-progress { opacity: .92; }
   margin: 13px 0 2px;
   font-family: var(--font-hand);
   font-size: clamp(1.12rem, 2.2vw, 1.38rem);
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 
 /* finale */
@@ -1814,7 +1814,7 @@ body.is-letter .scroll-progress { opacity: .92; }
   font-size: clamp(1rem, 1.8vw, 1.14rem);
   font-weight: 500;
   line-height: 1.7;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 .finale-secret {
   max-width: 430px;
