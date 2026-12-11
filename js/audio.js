@@ -301,6 +301,33 @@ class AudioEngine {
     this.chime();
   }
 
+  // Diwali-style cracker burst sound (phuljhadi / chakri burst)
+  cracker() {
+    if (!this.ctx) return;
+    // Initial sharp bang
+    this._noise(0.035, { type: "highpass", freq: 1800, q: 0.6, gain: 0.5 });
+    this._tone(110, 0.04, { type: "sine", gain: 0.3, slideTo: 35 });
+    // Crackling trail - multiple quick pops
+    for (let i = 0; i < 6; i++) {
+      const detune = 0.7 + Math.random() * 0.6;
+      this._noise(0.04 + Math.random() * 0.03, {
+        type: "bandpass",
+        freq: 2200 * detune,
+        q: 0.8,
+        gain: 0.15 + Math.random() * 0.1,
+        when: 0.02 + i * 0.035
+      });
+      this._tone(180 * detune, 0.035, {
+        type: "triangle",
+        gain: 0.12,
+        slideTo: 50,
+        when: 0.02 + i * 0.035
+      });
+    }
+    // Fizzling tail
+    this._noise(0.35, { type: "highpass", freq: 3500, sweepTo: 600, q: 0.7, gain: 0.18 });
+  }
+
   wish() {
     if (!this.ctx) return;
     [784, 987.8, 1174.7, 1568, 1975.5].forEach((f, i) => {

@@ -670,6 +670,7 @@
     if (slot) slot.classList.add("popped");
 
     audio.pop();
+    audio.cracker();
 
     const r = btn.getBoundingClientRect();
     const cx = r.left + r.width / 2;
